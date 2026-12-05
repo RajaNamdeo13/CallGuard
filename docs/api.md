@@ -1,0 +1,3 @@
+# API quick reference
+
+`POST /api/events` ingests one event. `GET /api/calls` lists summaries. `GET /api/calls/{callId}/events`, `/timeline`, and `/violations` return trace evidence. `GET /api/policies` and `PUT /api/policies/{policyId}` manage configuration. `POST /api/evaluate` runs reference evaluation. `POST /api/generate-traces` creates seeded synthetic workloads. `GET /api/reports/accuracy` returns fault-injection metrics. `POST /api/benchmarks/run` executes a benchmark. `GET /api/stream` is the SSE event feed. `GET /api/dashboard/summary` and `GET /api/health` power the overview and health screens. Swagger is served at `/swagger-ui.html`.
