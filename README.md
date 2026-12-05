@@ -6,8 +6,14 @@ CallGuard monitors AI voice-agent call event streams in real time and proves whe
 
 > Built for the Yubi Engineering Campus Challenge, **Problem Statement 4: AI Voice Agent Safety & Invariant Verification.**
 
-![Overview dashboard](docs/screenshots/overview.png)
-![Live call monitor](docs/screenshots/live-calls.png)
+![Overview dashboard]
+<img width="2850" height="1504" alt="Screenshot 2026-12-06 025256" src="https://github.com/user-attachments/assets/25e799a8-f680-41d1-931b-aa579dd8e065" />
+
+![Live call monitor]
+<img width="2864" height="1516" alt="Screenshot 2026-12-06 025313" src="https://github.com/user-attachments/assets/8ce629e3-b35f-46f1-9cf3-976288905683" />
+
+![System Health]
+<img width="2848" height="1520" alt="Screenshot 2026-12-06 025341" src="https://github.com/user-attachments/assets/33ea7626-bd28-4a7d-b154-5efce13c3abc" />
 
 ---
 
