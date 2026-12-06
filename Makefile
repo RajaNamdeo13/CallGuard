@@ -1,17 +1,31 @@
-SHELL := /bin/bash
-.PHONY: build test run demo docker-run clean
-build:
-	cd frontend && npm ci && npm run build
-	cd backend && mvn -q -DskipTests package
+.PHONY: test build verify run serve bench-full docker-run clean
 
+# npm ci always consumes the checked-in lockfile.
 test:
-	cd frontend && npm ci && npm test
-	cd backend && mvn -q test
+	cd web && npm ci && npm test
+	./mvnw -B -ntp test
 
-demo:
-	@echo "Seeded demo data is included in the CallGuard console."
-run: docker-run
+build:
+	cd web && npm ci && npm run build
+	mkdir -p src/main/resources/static
+	cp -R web/dist/. src/main/resources/static/
+	./mvnw -B -ntp package
+
+verify:
+	./scripts/verify.sh
+
+run:
+	./scripts/run.sh
+
+serve: build
+	java -jar target/callguard-engine-1.0.0.jar
+
+bench-full:
+	./scripts/bench.sh --full
+
 docker-run:
-	docker build --pull -t callguard:1.0.0 . && docker run --rm -p 8080:8080 callguard:1.0.0
+	docker build -t callguard:local .
+	docker run --rm callguard:local
+
 clean:
-	rm -rf frontend/dist frontend/node_modules backend/target callguard.db
+	rm -rf web/dist web/node_modules web/*.tsbuildinfo target callguard.db .jqwik-database

@@ -1,0 +1,57 @@
+{
+  "evaluation" : {
+    "sampleFindings" : [ {
+      "policyId" : "P1",
+      "severity" : "HIGH",
+      "triggerEventId" : "event-sample-call-3",
+      "message" : "Account data was disclosed before identity verification."
+    } ],
+    "sampleViolations" : 1,
+    "sampleEvents" : 4
+  },
+  "benchmark" : {
+    "warmupRounds" : 1,
+    "eventsPerRun" : 5120,
+    "runtime" : {
+      "javaVersion" : "21.0.13.1",
+      "operatingSystem" : "Linux",
+      "architecture" : "aarch64",
+      "availableProcessors" : 6
+    },
+    "runs" : [ {
+      "round" : 1,
+      "elapsedNanos" : "16,096,545",
+      "eventsPerSecond" : "318,080",
+      "callLatencyP50Nanos" : "10,429",
+      "callLatencyP95Nanos" : "21,227",
+      "callLatencyP99Nanos" : "46,015",
+      "violationsObserved" : 0,
+      "heapUsedBytesBefore" : "14,690,104",
+      "heapUsedBytesAfter" : "5,999,336"
+    }, {
+      "round" : 2,
+      "elapsedNanos" : "11,019,748",
+      "eventsPerSecond" : "464,620",
+      "callLatencyP50Nanos" : "9,649",
+      "callLatencyP95Nanos" : "12,177",
+      "callLatencyP99Nanos" : "26,051",
+      "violationsObserved" : 0,
+      "heapUsedBytesBefore" : "5,999,336",
+      "heapUsedBytesAfter" : "11,872,920"
+    }, {
+      "round" : 3,
+      "elapsedNanos" : "10,547,098",
+      "eventsPerSecond" : "485,441",
+      "callLatencyP50Nanos" : "9,559",
+      "callLatencyP95Nanos" : "11,602",
+      "callLatencyP99Nanos" : "20,636",
+      "violationsObserved" : 0,
+      "heapUsedBytesBefore" : "11,872,920",
+      "heapUsedBytesAfter" : "17,739,632"
+    } ],
+    "measurementRounds" : 3,
+    "engine" : "whole-trace reference evaluator",
+    "generator" : "deterministic synthetic fixture factory",
+    "callsPerRun" : 1024
+  }
+}

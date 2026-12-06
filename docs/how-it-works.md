@@ -1,21 +1,19 @@
 # CallGuard in simple words
 
-A voice agent creates a stream of small events while it talks to a customer. An event can say that the call started, consent was captured, identity was verified, an account was fetched, a transfer was completed, or the call ended.
+A voice agent can send small events while a call is in progress. An event might say that consent was captured, identity was checked, an account was fetched, a transfer completed, or the call ended.
 
-CallGuard reads these events in order. It keeps a small memory for each call. For example, the identity monitor remembers whether identity verification happened. If the agent tries to fetch account information first, CallGuard immediately creates a violation with the exact event ID, what should have happened, what actually happened, and what the supervisor should do.
+When `/api/events` receives an event, it checks the transient input for the P5 sensitive-pattern rule, keeps a masked finding if one matches, sanitizes the event, stores the sanitized version in process memory, and publishes only that safe event over SSE. The store has no capacity limit and is lost when the process restarts.
 
-The React website is the control room. It calls the Spring Boot API for dashboard numbers, calls, policies, violations, reports, benchmarks, and health. The Live Calls page also opens an SSE connection. When the backend receives a new event, it sends that event to connected browsers without requiring a page refresh.
+When a caller requests call findings, CallGuard sorts the stored events by sequence and runs the whole-trace reference evaluator. For example, if `FETCH_ACCOUNT` occurs before `IDENTITY_VERIFIED`, policy P1 returns a finding that identifies the triggering event. The API recomputes trace findings when requested; it does not maintain independent incremental monitors.
 
-The backend keeps the verdict deterministic. It does not ask an AI model to guess. Given the same event trace, it produces the same result. The offline evaluator can replay a complete trace, while the streaming engine can inspect events as they arrive. Their results are compared so the streaming system can be trusted.
+The React console requests data from the Spring Boot API. The Live Calls view can open an SSE connection, but it is not driven by a tested end-to-end incremental policy pipeline. Replay/parity views do not establish agreement between separate online and reference evaluators. Unsupported measurements and unavailable results should remain empty or marked not measured.
 
 ## One example
 
-1. The customer asks for account details.
-2. The agent calls `FETCH_ACCOUNT`.
-3. CallGuard checks its state and sees that `IDENTITY_VERIFIED` is missing.
-4. Policy P1 creates a high-severity violation.
-5. The backend exposes that violation through `/api/violations`.
-6. The React dashboard displays it in the exception queue.
-7. A supervisor opens Trace Replay and sees the exact event that caused the failure.
+1. A call event records an account fetch before identity verification.
+2. The event is stored as part of a sanitized in-memory trace.
+3. A call or violation query causes the reference evaluator to sort and evaluate that trace.
+4. Policy P1 returns a high-severity finding with the trigger event ID.
+5. The API exposes that computed finding; the console can display API data when available.
 
-All example data is synthetic. No real customer information is required.
+The sample and tests use synthetic data. No real customer information is required. This example describes the whole-trace reference evaluator, not a production real-time guarantee.
