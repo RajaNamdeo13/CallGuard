@@ -1,38 +1,40 @@
 # Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 
-**Candidate Name:** Raja Namdeo 23BCE10729
-**Institution & Roll Identifier:** Vellore Institute of Technology | 23BCE10729
-**GitHub Repository Link:** [Provide public or reviewer-accessible GitHub URL]
-**Target Commit Hash:** 7ce5e83 (update after final freeze)
+**Candidate Name:** Raja Namdeo
+**Institution & Roll Identifier:** VIT | 23BCE10729
+**GitHub Repository Link:** https://github.com/RajaNamdeo13/CallGuard
+**Target Commit Hash:** FILL AFTER FREEZE
 
 ## 1. Problem Definition
 
-Voice agents generate high-volume event streams but can violate ordering, consent, privacy, escalation, or side-effect rules. CallGuard validates each typed call event online for 100,000-daily-call operation and creates deterministic, evidence-backed violations that can be replayed offline.
+Voice-agent event streams can violate consent, identity, privacy, calling, escalation, or side-effect rules. CallGuard evaluates typed events against deterministic policy checks and returns violations with event references and remediation text. This is a local demonstrator, not a production service.
 
 ## 2. Solution Approach with use case
 
-A supervisor opens the console, views live call posture, selects a call, and replays the event that caused a violation. The pipeline routes by stable call ID, reorders a bounded window, deduplicates, updates per-call state, and runs nine policy monitors. Online results are compared with an offline replay evaluator. Deterministic rules were chosen over LLM verdicts for auditability and exact repeatability. The modular monolith keeps the demo reproducible; Kafka/PostgreSQL are the scale-out path.
+A reviewer starts the service, submits call events, and inspects the call record and policy findings in the console/API. The implementation keeps data in process memory. Deterministic checks are used instead of LLM verdicts so ordered input can be evaluated repeatably. Persistent storage, distributed stream processing, and production integrations are not implemented.
 
 ## 3. User Interface Design
 
-The React Signal Operations Console provides Overview, Live Calls, Call Explorer, Trace Replay, Policy Library, Violations, Test Generator, Benchmarks, and System Health. It is responsive from desktop to mobile, supports keyboard focus, reduced motion, light/dark themes, evidence cards, charts, live SSE status, and backend-connected actions.
+The React console requests overview, call, policy, violation, benchmark-status, and runtime data from the API. It uses explicit empty, error, and not-measured states rather than sample values. Full behavior across screens and accessibility modes has not been verified.
 
 ## 4. System Architecture & Technical Approach
 
-Each event is `(eventId, callId, sequence, timestamp, type, speaker, payload)`. A bounded reorder buffer gives per-call ordering while a stable hash shard router distributes calls without splitting state. Policy monitors are small deterministic state machines for identity, consent, do-not-call, calling hours, sensitive data, escalation, duplicate side effects, duration/silence, and prohibited claims. A sanitizer masks sensitive numeric payloads before persistence or SSE emission. The offline evaluator replays the same contracts for parity.
+The backend is Java/Spring Boot; the frontend is React, TypeScript, and Vite. Events contain an ID, call ID, sequence, timestamp, type, speaker, and payload. The whole-trace reference evaluator sorts events by sequence and applies deterministic checks for consent, identity-before-account-fetch, DNC-before-outbound-dial, calling hours, sensitive patterns, human transfer, duplicate side-effect keys, duration/silence, and prohibited phrases. API ingestion checks each transient raw event for P5 before sanitizing it, retains only the masked finding, and stores the sanitized event. An API integration test checks that a synthetic card value is absent from ingest, event, violation, and timeline responses. This is not comprehensive DLP or legal-policy verification.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-The engine guarantees: identity precedes protected access; consent precedes sensitive content; do-not-call blocks further outbound action; one side-effecting tool call cannot execute twice; raw sensitive values do not enter violation evidence; duplicate events are idempotent; bounded reordering is deterministic; and online/offline verdicts agree for the same trace. Tests target duplicates, late events, malformed payloads, shuffled traces, masking, shard routing, and injected policy faults.
+The latest suite has one frontend test and nine Java tests. Tests cover selected reference checks, a deterministic sample and workload fixture, masked P5 ingestion, explicit unavailable generator/parity responses, and active-call counting. The 5,000-trace differential gate does not pass because its required test is missing. Storage is volatile and single-process; concurrent-ingestion correctness, policy configurability, online/offline parity, and complete privacy handling are not established.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-The seeded report models 100,000 events across eight shards at 1,240 events/second, with p50 2.8 ms, p95 5.6 ms, p99 8.4 ms, and online/offline agreement. These are reproducible demo assumptions, not a claim about production hardware; the benchmark endpoint regenerates a report on the target machine.
+`reports/report.md` contains observed throughput and latency percentiles for a deterministic synthetic workload evaluated by the whole-trace reference implementation. This local microbenchmark is not a production load test. Precision/recall, held-out miss rate, online/offline parity, and real-world detector quality are not measured.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-Bounded in-memory state minimizes latency and setup but limits restart durability. At 10× load, SQLite/write contention and one-node active-call memory are bottlenecks. Kafka partitions keyed by call ID, PostgreSQL event storage, and an external state store remove those limits. Transparent lexical rules are explainable but do not detect every paraphrase; a reviewed semantic assist may suggest candidates while deterministic monitors retain final authority.
+The evaluator materializes and sequence-sorts each whole trace, so longer calls increase evaluation work. The in-memory store has no capacity bound and contains ordinary lists behind a concurrent map; sustained ingestion can grow heap use, and concurrent reads need stronger synchronization. These are code-inspected risks, not measured 10× results. A future design could partition by `callId` on an ordered log such as Kafka, use bounded queues with backpressure and per-shard state, then write findings to a columnar store with PostgreSQL for durable queries. Those changes require shard-invariance and load tests before any scale claim. Regex and phrase rules are transparent but can miss paraphrases and produce false positives.
 
 ## 8. AI Assistance Audit Log
 
-Manus AI assistance was used for scaffolding, UI iteration, documentation, and test generation. An early generated UI still displayed static demo values after the backend was connected. Diagnosis found missing API hydration and SSE wiring; the fix added a typed API client, startup loading, action endpoints, loading/error states, and live stream status. A later audit also identified raw numeric payload risk, so ingestion now masks sensitive values before storage and emission. All structural verdicts remain deterministic.
+Manus AI assistance was used to inspect and modify code, docs, and tests. Source/report comparison exposed hardcoded benchmark, summary, and accuracy outputs plus a fabricated trace-generator count. UI inspection exposed static figures and demo records. Tracing API ingestion found sanitize-before-detect; reading the assertion exposed the tautological test; inspecting `/api/evaluate` found the literal equivalence claim; searching helper-class call sites showed reorder, shard, and monitor classes were not wired.
+
+Fabricated report files and static values were removed; summaries now derive from stored data, accuracy/benchmark endpoints say not measured, and the trace-generator endpoint no longer returns a fabricated zero count. The UI uses API data and truthful report/no-finding labels, but broad UI behavior remains untested. The tautological assertion became a same-origin API-base test. The parity endpoint now reports unavailable, with a regression test. P5 runs transiently before masking, with an API privacy test; health active-call counting was corrected and tested. Monitor/reorder/shard integration and the differential gate remain unfinished. Human review and a green final acceptance run are still required.

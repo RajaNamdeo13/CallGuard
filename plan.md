@@ -1,59 +1,42 @@
-# CallGuard Implementation Plan
+# CallGuard delivery plan
 
-## Implementation
-CallGuard is a readable modular monolith: a Spring Boot 3.3 / Java 21 backend owns deterministic event evaluation, nine policy monitors, seeded demo data, reports, and health endpoints; a React 18 / TypeScript / Vite frontend consumes the same REST-shaped data contract and renders the operations console. The first runnable preview includes a deterministic client-side demo adapter so the UI remains useful before the Java service is started. The Java source is structured for SQLite/JdbcTemplate replacement and exposes the core data model and policy contracts.
+This board separates verified work from planned work. A checkbox is green only after the named checks pass; no benchmark/quality figures are assumed.
 
-## Project structure
-- `backend/`: Java 21 Spring Boot service, domain records, policy interfaces, deterministic evaluator, controllers, and seed data.
-- `frontend/`: Vite React TypeScript app with route-aware pages, responsive shell, charts, replay, policy editor, generator, benchmarks, and health views.
-- `docs/`: architecture and policy rationale.
-- `reports/`: generated-result placeholders and benchmark schema.
-- Root Docker/Make/README/SUBMISSION files document the one-command workflow.
+## P0 — honesty cleanup
+- [x] Delete fabricated report JSON and remove static UI/API figures and demo fallbacks.
+- [x] Remove unsupported claims and unused route-artifact file; add the fake-result scan.
+- [x] Run frontend and Java tests and confirm the source/doc scan passes.
 
-## Design movement
-- Signal Operations Console (0.04): dark precision tooling with audit-grade density.
-- Editorial compliance atlas (0.06): generous paper-like reading surfaces and report typography.
-- Neon observatory (0.08): luminous telemetry panels and high-contrast monitoring cues.
+## P1 — layout, run setup, and pins
+- [x] Move Java into root `src/`, tests into `tests/`, and the React app into `web/`; remove the source-layout stub.
+- [x] Add a root Maven project, pinned Maven Wrapper, explicit Maven plugin versions, and Node/JDK version files.
+- [x] Resolve real Docker base-image index digests and record their registry sources.
+- [x] Build the production frontend and packaged Java artifact; the headless sample and reference benchmark wrote `reports/report.md` and `reports/report.json`.
+- [ ] Green `make run` acceptance from a clean clone; the present run reaches and fails the required differential-test gate.
+- [ ] Build and run the Docker image; Docker is unavailable in this environment.
 
-Chosen: **Signal Operations Console**.
+## P2 — real engine
+- [x] Detect P5 on a transient raw API event before masking; retain only a masked finding and add an API regression test.
+- [ ] Wire validation, reorder buffering, per-call incremental monitors, bounded shard workers, and a safe violations store.
+- [ ] Apply policy configuration to behavior; implement end-of-call checks, typed errors for all inputs, and resource bounds.
+- [ ] Add named tests for concurrency, invalid inputs, policy boundaries, privacy leaks, and shard invariance.
 
-### Design movement
-A calm, high-trust command center inspired by aviation dispatch systems and modern observability tools, not a generic SaaS dashboard.
+## P3 — tests and measurements
+- [x] Add a deterministic synthetic fixture factory and a real repeated-run reference-evaluator microbenchmark; results are environment-specific and not a production claim.
+- [ ] Implement an independent seeded trace/fault generator, the required online/reference differential run, and report any disagreement.
+- [ ] Add held-out adversarial cases and measured per-policy precision/recall only when labeled output exists.
+- [ ] Run the full-scale benchmark and document the workload, environment, repetitions, and spread.
 
-### Core principles
-1. Evidence before decoration: every metric points toward a trace, policy, or event.
-2. Quiet hierarchy: deep graphite surfaces let mint, amber, and coral signals carry meaning.
-3. Human-readable density: compact tables pair with spacious detail panels and predictable navigation.
-4. Motion with purpose: transitions explain state changes, never distract from audit work.
+## P4 — UI wiring
+- [x] Remove hardcoded dashboard values and retain API-backed loading, empty, error, and not-measured states.
+- [ ] Add behavioral tests for API data, failures, empty content, inert untrusted text, keyboard access, and reduced motion.
+- [ ] Connect all detail/replay/parity views to real evaluator output and capture real screenshots.
 
-### Color philosophy
-Graphite is the neutral workspace. Mint is reserved for verified/compliant states, amber for attention, and coral for violations. A restrained iris accent marks navigation and selected controls. The palette should feel controlled rather than alarming.
+## P5 — docs
+- [x] Replace stale layout and architecture claims; record actual benchmark scope and Docker limitation.
+- [ ] Complete API, assumptions, defense guide, limitations, AI audit, and final submission consistency review.
+- [ ] Re-run the final acceptance gate after the last code and documentation change.
 
-### Layout paradigm
-A persistent rail and a wide evidence canvas. Overview pages use an asymmetric first row: one large compliance pulse panel beside compact signal cards, followed by chart strips and a live incident rail. Detail pages use a sticky evidence index alongside a scrollable timeline.
+## Checkpoint / safe baseline
 
-### Signature elements
-- The **SignalMark**: a small split-ring mark that suggests a call stream converging into a verified checkpoint.
-- **Trace chips**: mono event IDs and sequence labels used as navigational anchors.
-- **Compliance pulse**: a circular score treatment with a fine orbit line and a single large percentage.
-
-### Interaction philosophy
-Every clickable thing looks actionable without relying on color alone. Filters update immediately, replay is controllable with keyboard-friendly buttons, and evidence links scroll to and highlight the triggering event.
-
-### Animation
-Use short 160–260ms fades/slides, stagger rows by 30ms, and animate counters only on entry. Replay events arrive with a soft vertical lift; violation cards use a brief coral glow. Disable non-essential motion under `prefers-reduced-motion`.
-
-### Typography system
-Use Space Grotesk for display and headings, Inter for body copy, and JetBrains Mono for IDs, JSON, and metric labels. Headings use tight tracking; data labels use uppercase microtype with generous letter spacing.
-
-### Brand essence
-CallGuard is an explainable runtime verification console for teams responsible for safe voice-agent operations. Personality: precise, calm, accountable.
-
-### Brand voice
-Headlines sound direct and operational: “Prove every call stayed within policy.” CTAs are concrete: “Replay trace”, “Run benchmark”, “Inspect evidence”.
-
-### Wordmark & logo
-A split-ring `CG` mark with a small trailing event tick, paired with the CallGuard wordmark in Space Grotesk.
-
-### Signature brand color
-Signal Mint `#63E6BE`.
+At the 2:30 PM IST checkpoint, if P2 or P3 is not green, freeze the safe baseline: no benchmark/quality claims, all missing results shown as not measured, and only the tested API/runtime path documented. Do not add speculative numbers or claim unfinished features. The assignment hard cutoff is 5:00 PM IST; do not push to the submitted branch after it.
