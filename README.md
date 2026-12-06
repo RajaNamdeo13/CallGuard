@@ -8,6 +8,11 @@ CallGuard is a work-in-progress demonstrator for **Problem 4** of the Yubi Engin
 
 Voice-agent event streams may violate consent, identity, privacy, calling, escalation, or side-effect rules. CallGuard aims to return a reproducible violation with the triggering event, expected behavior, observed behavior, and suggested remediation. Its checks are rule-based; they are not legal advice or comprehensive semantic verification.
 
+
+<img width="2856" height="1478" alt="Screenshot 2026-12-06 133808" src="https://github.com/user-attachments/assets/a8f72605-4347-4cec-ba7e-ecae4322b959" />
+
+<img width="2830" height="1530" alt="Screenshot 2026-12-06 025328" src="https://github.com/user-attachments/assets/768aafbb-125b-49e9-8600-33a51bbcdf66" />
+
 ## Current behavior and limits
 
 - Events can be submitted to `POST /api/events`; event data and policy configuration currently live in process memory and are lost when the service restarts.
