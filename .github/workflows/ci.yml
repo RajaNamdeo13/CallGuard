@@ -30,5 +30,8 @@ jobs:
         working-directory: web
         run: npm test
 
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
       - name: Test backend
         run: ./mvnw -B -ntp test
